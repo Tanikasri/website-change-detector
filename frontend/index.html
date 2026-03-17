@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Website Change Detector</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: #eef3fb;
+      color: #1a2b4a;
+      min-height: 100vh;
+    }
+
+    /* top bar */
+    .topbar {
+      background: #1a3a6b;
+      padding: 0 28px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-title span {
+      font-size: 13px;
+      font-weight: 400;
+      color: rgba(255,255,255,0.55);
+      padding-left: 12px;
+      border-left: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.8);
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 5px 12px;
+      border-radius: 20px;
+    }
+
+    .green-dot {
+      width: 7px; height: 7px;
+      background: #4ade80;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* page */
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    /* stats row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 700px) {
+      .stats-row { grid-template-columns: 1fr 1fr; }
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid #d6e4f7;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(26,58,107,0.07);
+    }
+
+    .stat-number {
+      font-size: 28px;
+      font-weight: 700;
+      color: #2563eb;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #6b84a8;
+    }
+
+    /* grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    /* cards */
+    .card {
+      background: white;
+      border: 1px solid #d6e4f7;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(26,58,107,0.07);
+      margin-bottom: 14px;
+    }
+
+    .card:last-child { margin-bottom: 0; }
+
+    .card-head {
+      background: #f5f8ff;
+      border-bottom: 1px solid #e8f0fb;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-head-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-head-left svg {
+      width: 15px; height: 15px;
+      color: #2563eb;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1a2b4a;
+    }
+
+    .card-body { padding: 16px; }
+
+    /* form */
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1a2b4a;
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"] {
+      width: 100%;
+      padding: 9px 12px;
+      background: #f5f8ff;
+      border: 1px solid #c3d4ee;
+      border-radius: 7px;
+      color: #1a2b4a;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      outline: none;
+      transition: border 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+      background: white;
+    }
+
+    input::placeholder { color: #a0b4cc; }
+
+    /* toggle switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #e8f0fb;
+    }
+
+    .toggle-row:last-child { border-bottom: none; }
+
+    .toggle-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #1a2b4a;
+    }
+
+    .toggle-sub {
+      font-size: 11px;
+      color: #6b84a8;
+      margin-top: 2px;
+    }
+
+    .toggle {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .toggle input { display: none; }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: #c3d4ee;
+      border-radius: 22px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .toggle-slider:before {
+      content: "";
+      position: absolute;
+      width: 16px; height: 16px;
+      left: 3px; top: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+
+    .toggle input:checked + .toggle-slider { background: #2563eb; }
+    .toggle input:checked + .toggle-slider:before { transform: translateX(18px); }
+
+    /* action bar */
+    .action-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-top: 1px solid #e8f0fb;
+      background: #f5f8ff;
+    }
+
+    /* buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s;
+      white-space: nowrap;
+    }
+
+    .btn svg { width: 14px; height: 14px; }
+
+    .btn-primary {
+      background: #2563eb;
+      color: white;
+      border-color: #2563eb;
+      box-shadow: 0 2px 6px rgba(37,99,235,0.2);
+    }
+
+    .btn-primary:hover { background: #1d4ed8; }
+
+    .btn-plain {
+      background: white;
+      color: #6b84a8;
+      border-color: #c3d4ee;
+    }
+
+    .btn-plain:hover { background: #eef3fb; }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 11px;
+      border-radius: 5px;
+    }
+
+    /* url list */
+    .url-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #e8f0fb;
+      gap: 10px;
+    }
+
+    .url-item:last-child { border-bottom: none; }
+
+    .url-text {
+      font-size: 12px;
+      font-weight: 500;
+      color: #1a2b4a;
+      word-break: break-all;
+      flex: 1;
+    }
+
+    .url-status {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 20px;
+      flex-shrink: 0;
+    }
+
+    .status-monitoring {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+    }
+
+    .status-changed {
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #fde047;
+    }
+
+    /* changes table */
+    .change-item {
+      border: 1px solid #e8f0fb;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #f5f8ff;
+    }
+
+    .change-item:last-child { margin-bottom: 0; }
+
+    .change-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .change-url {
+      font-size: 12px;
+      font-weight: 600;
+      color: #2563eb;
+      word-break: break-all;
+    }
+
+    .change-time {
+      font-size: 11px;
+      color: #6b84a8;
+      flex-shrink: 0;
+    }
+
+    .change-summary {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #1a2b4a;
+      background: white;
+      border: 1px solid #d6e4f7;
+      border-radius: 5px;
+      padding: 8px 10px;
+      line-height: 1.6;
+      word-break: break-all;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #6b84a8;
+    }
+
+    .empty-icon { font-size: 30px; opacity: 0.3; margin-bottom: 8px; }
+    .empty-state p { font-size: 13px; }
+
+    /* notification area */
+    .notif-extra {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .notif-extra.show { display: block; }
+
+    /* overlay */
+    .overlay {
+      position: fixed; inset: 0;
+      display: none; align-items: center; justify-content: center;
+      background: rgba(26,58,107,0.3);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+    }
+
+    .overlay.show { display: flex; }
+
+    .loader-box {
+      background: white;
+      border: 1px solid #d6e4f7;
+      border-radius: 12px;
+      padding: 28px 32px;
+      width: 280px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(26,58,107,0.15);
+    }
+
+    .spinner {
+      width: 30px; height: 30px;
+      border: 3px solid #e8f0fb;
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loader-box h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .loader-box p { font-size: 12px; color: #6b84a8; }
+
+    /* toast */
+    .toast {
+      position: fixed;
+      bottom: 20px; right: 20px;
+      min-width: 250px; max-width: 320px;
+      background: white;
+      border: 1px solid #d6e4f7;
+      border-left: 4px solid #2563eb;
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: none;
+      z-index: 1001;
+      box-shadow: 0 4px 16px rgba(26,58,107,0.12);
+    }
+
+    .toast.show { display: block; animation: slideup 0.2s ease; }
+    .toast.success { border-left-color: #22c55e; }
+    .toast.error   { border-left-color: #ef4444; }
+
+    @keyframes slideup {
+      from { transform: translateY(8px); opacity: 0; }
+      to   { transform: translateY(0);   opacity: 1; }
+    }
+
+    .toast-title { font-size: 13px; font-weight: 600; color: #1a2b4a; margin-bottom: 2px; }
+    .toast-msg   { font-size: 12px; color: #6b84a8; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="topbar-title">
+      🔍 WebWatch
+      <span>Website Change Detector</span>
+    </div>
+    <div class="live-badge">
+      <span class="green-dot"></span>
+      Monitoring Active
+    </div>
+  </div>
+
+  <!-- Page -->
+  <div class="page">
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-number" id="totalUrls">0</div>
+        <div class="stat-label">URLs Monitored</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="totalChanges">0</div>
+        <div class="stat-label">Changes Detected</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="emailCount">0</div>
+        <div class="stat-label">Email Alerts Sent</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="lastCheck">—</div>
+        <div class="stat-label">Last Check</div>
+      </div>
+    </div>
+
+    <div class="grid">
+
+      <!-- LEFT: Add URL Form -->
+      <div>
+
+        <!-- Add URL -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-head-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="16"/>
+                <line x1="8" y1="12" x2="16" y2="12"/>
+              </svg>
+              <span class="card-title">Add Website to Monitor</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="field">
+              <label>Website URL</label>
+              <input type="text" id="urlInput" placeholder="e.g. https://results.university.ac.in"/>
+            </div>
+          </div>
+          <div class="action-bar">
+            <button class="btn btn-primary" onclick="addUrl()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="M21 21l-4.35-4.35"/>
+              </svg>
+              Start Monitoring
+            </button>
+            <button class="btn btn-plain" onclick="checkAllNow()">Check Now</button>
+          </div>
+        </div>
+
+        <!-- Notification Settings -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-head-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 01-3.46 0"/>
+              </svg>
+              <span class="card-title">Notification Settings</span>
+            </div>
+          </div>
+          <div class="card-body">
+
+            <!-- Email Toggle -->
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">📧 Email Alerts</div>
+                <div class="toggle-sub">Get email when change is detected</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="emailToggle" onchange="toggleEmail()"/>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <!-- Email input (shown when enabled) -->
+            <div class="notif-extra" id="emailExtra">
+              <div class="field" style="margin-top:10px">
+                <label>Your Email Address</label>
+                <input type="email" id="emailInput" placeholder="you@example.com"/>
+              </div>
+            </div>
+
+            <!-- SMS Toggle -->
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">📱 SMS Alerts</div>
+                <div class="toggle-sub">Get SMS when change is detected</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="smsToggle" onchange="toggleSms()"/>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <!-- Phone input (shown when enabled) -->
+            <div class="notif-extra" id="smsExtra">
+              <div class="field" style="margin-top:10px">
+                <label>Phone Number (with country code)</label>
+                <input type="tel" id="phoneInput" placeholder="+91 9876543210"/>
+              </div>
+            </div>
+
+          </div>
+          <div class="action-bar">
+            <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+          </div>
+        </div>
+
+        <!-- Monitored URLs -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-head-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/>
+                <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/>
+              </svg>
+              <span class="card-title">Monitored URLs</span>
+            </div>
+            <span id="urlCount" style="font-size:11px;color:#6b84a8">0 URLs</span>
+          </div>
+          <div class="card-body" id="urlList">
+            <div class="empty-state">
+              <div class="empty-icon">🔗</div>
+              <p>No URLs added yet. Add one above!</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: Change History Dashboard -->
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head">
+          <div class="card-head-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+            <span class="card-title">Change Detection Dashboard</span>
+          </div>
+          <button class="btn btn-plain btn-sm" onclick="refreshChanges()">Refresh</button>
+        </div>
+        <div class="card-body" id="changesList">
+          <div class="empty-state">
+            <div class="empty-icon">📡</div>
+            <p>Add a URL to start monitoring.<br/>Changes will appear here automatically.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Overlay -->
+  <div class="overlay" id="overlay">
+    <div class="loader-box">
+      <div class="spinner"></div>
+      <h3 id="loaderTitle">Processing...</h3>
+      <p id="loaderMsg">Please wait...</p>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <div class="toast-title" id="toastTitle"></div>
+    <div class="toast-msg"   id="toastMsg"></div>
+  </div>
+
+  <script>
+
+    var API_URL     = "http://localhost:5000";
+    var toastTimer;
+    var emailCount  = 0;
+    var changeCount = 0;
+
+    // show or hide overlay
+    function showOverlay(show, title, msg) {
+      document.getElementById("overlay").classList.toggle("show", show);
+      if (title) document.getElementById("loaderTitle").textContent = title;
+      if (msg)   document.getElementById("loaderMsg").textContent   = msg;
+    }
+
+    // show toast notification
+    function showToast(title, msg, type) {
+      clearTimeout(toastTimer);
+      var toast = document.getElementById("toast");
+      document.getElementById("toastTitle").textContent = title;
+      document.getElementById("toastMsg").textContent   = msg;
+      toast.className = "toast show " + (type || "");
+      toastTimer = setTimeout(function() { toast.classList.remove("show"); }, 3500);
+    }
+
+    // toggle email extra fields
+    function toggleEmail() {
+      var checked = document.getElementById("emailToggle").checked;
+      document.getElementById("emailExtra").classList.toggle("show", checked);
+    }
+
+    // toggle SMS extra fields
+    function toggleSms() {
+      var checked = document.getElementById("smsToggle").checked;
+      document.getElementById("smsExtra").classList.toggle("show", checked);
+    }
+
+    // add a URL to monitor
+    async function addUrl() {
+      var url           = document.getElementById("urlInput").value.trim();
+      var emailEnabled  = document.getElementById("emailToggle").checked;
+      var smsEnabled    = document.getElementById("smsToggle").checked;
+      var email         = document.getElementById("emailInput").value.trim();
+      var phone         = document.getElementById("phoneInput").value.trim();
+
+      if (!url) {
+        showToast("Missing URL", "Please enter a website URL.", "error");
+        return;
+      }
+
+      showOverlay(true, "Adding URL", "Fetching first snapshot...");
+
+      try {
+        var response = await fetch(API_URL + "/api/add-url", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url:           url,
+            email_enabled: emailEnabled,
+            sms_enabled:   smsEnabled,
+            phone_number:  phone
+          })
+        });
+
+        var data = await response.json();
+
+        if (!response.ok || data.error) {
+          throw new Error(data.error || "Failed to add URL");
+        }
+
+        document.getElementById("urlInput").value = "";
+        showToast("Added!", "Now monitoring " + url, "success");
+        loadMonitoredUrls();
+        refreshChanges();
+
+      } catch (err) {
+        showToast("Error", err.message, "error");
+      } finally {
+        showOverlay(false);
+      }
+    }
+
+    // save notification settings
+    async function saveSettings() {
+      var url           = document.getElementById("urlInput").value.trim();
+      var emailEnabled  = document.getElementById("emailToggle").checked;
+      var smsEnabled    = document.getElementById("smsToggle").checked;
+      var phone         = document.getElementById("phoneInput").value.trim();
+
+      showToast("Saved", "Notification settings updated.", "success");
+    }
+
+    // check all URLs right now
+    async function checkAllNow() {
+      showOverlay(true, "Checking", "Checking all monitored URLs...");
+
+      try {
+        var settingsRes = await fetch(API_URL + "/api/get-settings");
+        var settings    = await settingsRes.json();
+        var urls        = Object.keys(settings);
+
+        if (urls.length === 0) {
+          showToast("No URLs", "Add a URL to monitor first.", "error");
+          return;
+        }
+
+        for (var i = 0; i < urls.length; i++) {
+          await fetch(API_URL + "/api/check-now", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: urls[i] })
+          });
+        }
+
+        // update last check time
+        var now = new Date();
+        document.getElementById("lastCheck").textContent =
+          now.getHours() + ":" + String(now.getMinutes()).padStart(2, "0");
+
+        showToast("Done", "All URLs checked!", "success");
+        refreshChanges();
+
+      } catch (err) {
+        showToast("Error", err.message, "error");
+      } finally {
+        showOverlay(false);
+      }
+    }
+
+    // load monitored URLs list
+    async function loadMonitoredUrls() {
+      try {
+        var response = await fetch(API_URL + "/api/get-settings");
+        var settings = await response.json();
+        var urls     = Object.keys(settings);
+
+        document.getElementById("urlCount").textContent = urls.length + " URLs";
+        document.getElementById("totalUrls").textContent = urls.length;
+
+        if (urls.length === 0) {
+          document.getElementById("urlList").innerHTML =
+            '<div class="empty-state"><div class="empty-icon">🔗</div><p>No URLs added yet.</p></div>';
+          return;
+        }
+
+        var html = "";
+        for (var i = 0; i < urls.length; i++) {
+          html += '<div class="url-item">';
+          html += '<div class="url-text">' + urls[i] + '</div>';
+          html += '<span class="url-status status-monitoring">Monitoring</span>';
+          html += '</div>';
+        }
+
+        document.getElementById("urlList").innerHTML = html;
+
+      } catch (err) {
+        console.log("Error loading URLs:", err);
+      }
+    }
+
+    // load and display change history
+    async function refreshChanges() {
+      try {
+        var response = await fetch(API_URL + "/api/get-changes");
+        var changes  = await response.json();
+
+        document.getElementById("totalChanges").textContent = changes.length;
+        changeCount = changes.length;
+
+        if (changes.length === 0) {
+          document.getElementById("changesList").innerHTML =
+            '<div class="empty-state"><div class="empty-icon">📡</div><p>No changes detected yet.<br/>System is monitoring...</p></div>';
+          return;
+        }
+
+        // sort by timestamp newest first
+        changes.sort(function(a, b) {
+          return new Date(b.timestamp) - new Date(a.timestamp);
+        });
+
+        var html = "";
+        for (var i = 0; i < changes.length; i++) {
+          var c = changes[i];
+          html += '<div class="change-item">';
+          html += '<div class="change-header">';
+          html += '<div class="change-url">' + c.url + '</div>';
+          html += '<div class="change-time">' + c.timestamp + '</div>';
+          html += '</div>';
+          html += '<div class="change-summary">' + (c.change_summary || "Content changed") + '</div>';
+          html += '</div>';
+        }
+
+        document.getElementById("changesList").innerHTML = html;
+
+      } catch (err) {
+        console.log("Error loading changes:", err);
+      }
+    }
+
+    // auto refresh every 30 seconds
+    setInterval(function() {
+      loadMonitoredUrls();
+      refreshChanges();
+    }, 30000);
+
+    // load on page start
+    loadMonitoredUrls();
+    refreshChanges();
+
+  </script>
+
+</body>
+</html>

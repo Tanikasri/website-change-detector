@@ -1,0 +1,12 @@
+# scheduler/Dockerfile
+# runs the scheduler that checks every 5 minutes
+
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir requests python-dotenv
+
+COPY . .
+
+CMD ["python", "scheduler.py"]
